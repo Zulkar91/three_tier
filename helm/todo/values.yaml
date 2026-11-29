@@ -39,7 +39,7 @@ istio:
 
   gateway:
     name: todo-gateway
-    namespace: istio-ingress
+    namespace: istio-system
     selector:
       istio: ingressgateway
     host: todo.local
