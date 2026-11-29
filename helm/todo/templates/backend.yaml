@@ -1,3 +1,4 @@
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -7,22 +8,18 @@ metadata:
     app: backend
 spec:
   replicas: {{ .Values.replicaCount.backend }}
-
   selector:
     matchLabels:
       app: backend
-
   strategy:
     type: RollingUpdate
     rollingUpdate:
       maxSurge: 1
       maxUnavailable: 0
-
   template:
     metadata:
       labels:
         app: backend
-
     spec:
       automountServiceAccountToken: false
 
@@ -47,7 +44,7 @@ spec:
 
           ports:
             - name: http
-              containerPort: {{ .Values.services.backend.targetPort }}
+              containerPort: 5000
               protocol: TCP
 
           envFrom:
@@ -59,7 +56,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.backend.existingSecret }}
-                  key: {{ .Values.backend.mongoUriKey }}
+                  key: MONGO_URI
 
           readinessProbe:
             httpGet:
@@ -89,13 +86,10 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     app: backend
-
 spec:
   type: ClusterIP
-
   selector:
     app: backend
-
   ports:
     - name: http
       port: {{ .Values.services.backend.port }}
@@ -106,11 +100,11 @@ spec:
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: backend
+  name: backend-pdb
   namespace: {{ .Release.Namespace }}
-
 spec:
   minAvailable: 1
   selector:
     matchLabels:
       app: backend
+
