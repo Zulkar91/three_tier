@@ -8,7 +8,7 @@ spec:
   project: default
 
   source:
-    repoURL: https://github.com/YOUR_USERNAME/three-tier-eks.git
+    repoURL: https://github.com/Zulkar91/three_tier
     targetRevision: main
     path: helm/todo
 
