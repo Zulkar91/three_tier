@@ -1,0 +1,43 @@
+
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevOps Task Board</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>DevOps Task Board</h1>
+    <p class="sub">3-tier app: Frontend → Backend → MongoDB</p>
+
+    <form id="form">
+      <input
+        id="name"
+        placeholder="Naya data likhiye..."
+        maxlength="200"
+        required
+        aria-label="Naya data"
+      >
+      <button type="submit">Add</button>
+    </form>
+
+    <p id="message" role="status"></p>
+
+    <!-- Backend identity monitor -->
+    <div class="backend-monitor">
+      <strong>Backend serving request:</strong>
+      <span id="backend-info">Waiting for API response...</span>
+    </div>
+
+    <ul id="list"></ul>
+
+    <!-- Frontend identity -->
+    <footer id="info"></footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
+

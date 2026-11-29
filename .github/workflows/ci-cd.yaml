@@ -1,0 +1,71 @@
+name: CI-CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  AWS_REGION: ap-south-1
+  CLUSTER_NAME: devops-lab
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [backend, frontend]
+    defaults:
+      run:
+        working-directory: app/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm audit --audit-level=high
+
+  deploy:
+    needs: test
+    # Sirf main branch se aur jab AWS role configure ho
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    concurrency: deploy-production
+    permissions:
+      contents: read
+      id-token: write # OIDC: AWS keys GitHub mein save nahi karni padti
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push images
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          for svc in backend frontend; do
+            image="$REGISTRY/todo-$svc:$GITHUB_SHA"
+            docker build --build-arg APP_VERSION="${GITHUB_SHA::7}" -t "$image" "app/$svc"
+            docker push "$image"
+          done
+      - name: Deploy to EKS
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          aws eks update-kubeconfig --name "$CLUSTER_NAME" --region "$AWS_REGION"
+          cd k8s/app
+          kustomize edit set image \
+            todo-backend="$REGISTRY/todo-backend:$GITHUB_SHA" \
+            todo-frontend="$REGISTRY/todo-frontend:$GITHUB_SHA"
+          kubectl apply -k .
+          kubectl -n todo rollout status deployment/backend --timeout=180s
+          kubectl -n todo rollout status deployment/frontend --timeout=180s

@@ -1,0 +1,33 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: devops-lab
+  region: ap-south-1
+  version: "1.36"
+
+iam:
+  withOIDC: true
+
+managedNodeGroups:
+  - name: workers
+    instanceType: t3.medium
+    desiredCapacity: 2
+    minSize: 2
+    maxSize: 3
+    volumeSize: 30
+    privateNetworking: true
+
+addons:
+  - name: vpc-cni
+    # NetworkPolicy EKS par is setting ke bina enforce NAHI hoti
+    configurationValues: '{"enableNetworkPolicy": "true"}'
+  - name: coredns
+  - name: kube-proxy
+  - name: eks-pod-identity-agent
+  - name: metrics-server # HPA ke liye
+  - name: aws-ebs-csi-driver # MongoDB ke EBS volume ke liye
+    useDefaultPodIdentityAssociations: true
+
+accessConfig:
+  authenticationMode: API_AND_CONFIG_MAP

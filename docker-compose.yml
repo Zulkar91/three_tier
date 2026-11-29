@@ -1,0 +1,39 @@
+services:
+  mongo:
+    image: mongo:8.0.38-noble
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?.env file banao}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?.env file banao}
+      MONGO_INITDB_DATABASE: tododb
+    volumes:
+      - mongo-data:/data/db
+      - ./k8s/app/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  backend:
+    build: ./app/backend
+    environment:
+      MONGO_HOST: mongo
+      MONGO_DB: tododb
+      MONGO_USER: todoapp
+      MONGO_PASSWORD: ${MONGO_APP_PASSWORD}
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  frontend:
+    build: ./app/frontend
+    environment:
+      BACKEND_URL: http://backend:5000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
