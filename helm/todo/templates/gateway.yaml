@@ -1,22 +1,17 @@
 {{- if .Values.istio.enabled }}
-
 apiVersion: networking.istio.io/v1
 kind: Gateway
 metadata:
   name: {{ .Values.istio.gateway.name }}
   namespace: {{ .Values.istio.gateway.namespace }}
-
 spec:
   selector:
     {{- toYaml .Values.istio.gateway.selector | nindent 4 }}
-
   servers:
     - port:
         number: 80
         name: http
         protocol: HTTP
-
       hosts:
-        - {{ .Values.istio.gateway.host | quote }}
-
+        - {{ required "istio.gateway.host must be set" .Values.istio.gateway.host | quote }}
 {{- end }}
