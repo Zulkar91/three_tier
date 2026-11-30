@@ -8,7 +8,7 @@ images:
     tag: v1
     pullPolicy: IfNotPresent
   backend:
-    repository: docker.io/zulkar786/3t-backend:v2
+    repository: docker.io/zulkar786/3t-backend
     tag: v2
     pullPolicy: IfNotPresent
 
