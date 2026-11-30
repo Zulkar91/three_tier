@@ -8,8 +8,8 @@ images:
     tag: v1
     pullPolicy: IfNotPresent
   backend:
-    repository: docker.io/zulkar786/3t-backend
-    tag: v2          # v2 karo kyunki code change ho raha hai
+    repository: docker.io/zulkar786/3t-backend:v2
+    tag: v2
     pullPolicy: IfNotPresent
 
 services:
@@ -22,7 +22,7 @@ services:
 
 backend:
   existingSecret: mongo-secret
-  mongoUriKey: MONGO_URI        # template isi key ko use karega
+  mongoUriKey: MONGO_URI
 
 configMap:
   name: app-config
@@ -33,3 +33,10 @@ namespace: three-tier
 
 networkPolicy:
   enabled: true
+
+istio:
+  enabled: true
+  gateway:
+    name: todo-gateway
+    namespace: istio-system
+  host: todo.local
