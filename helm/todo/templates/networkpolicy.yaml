@@ -1,72 +1,87 @@
 {{- if .Values.networkPolicy.enabled }}
-
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: default-deny-ingress
-  namespace: {{ .Release.Namespace }}
-
+  namespace: {{ .Values.namespace }}
 spec:
   podSelector: {}
   policyTypes:
     - Ingress
-
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: allow-to-frontend
-  namespace: {{ .Release.Namespace }}
-
+  namespace: {{ .Values.namespace }}
 spec:
   podSelector:
     matchLabels:
       app: frontend
-
   policyTypes:
     - Ingress
-
   ingress:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: {{ .Values.istio.gateway.namespace }}
-
+              kubernetes.io/metadata.name: istio-system
       ports:
         - protocol: TCP
           port: {{ .Values.services.frontend.targetPort }}
-
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: allow-to-backend
-  namespace: {{ .Release.Namespace }}
-
+  namespace: {{ .Values.namespace }}
 spec:
   podSelector:
     matchLabels:
       app: backend
-
   policyTypes:
     - Ingress
-
   ingress:
     - from:
         - podSelector:
             matchLabels:
               app: frontend
-
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: {{ .Values.istio.gateway.namespace }}
-
+              kubernetes.io/metadata.name: istio-system
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: monitoring
-
       ports:
         - protocol: TCP
           port: {{ .Values.services.backend.targetPort }}
-
+---
+# === NAYA: backend ko Mongo (192.168.1.138:27017) aur DNS tak egress allow ===
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-backend-egress
+  namespace: {{ .Values.namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 192.168.1.138/32
+      ports:
+        - protocol: TCP
+          port: 27017
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: UDP
+          port: 53
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 53
 {{- end }}

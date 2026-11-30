@@ -2,8 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ .Values.configMap.name }}
-  namespace: {{ .Release.Namespace }}
-
+  namespace: {{ .Values.namespace }}
 data:
-  MONGO_DB: {{ .Values.configMap.mongoDb | quote }}
-  BACKEND_URL: {{ .Values.configMap.backendUrl | quote }}
+  MONGO_DB: "{{ .Values.configMap.mongoDb }}"
+  BACKEND_URL: "{{ .Values.configMap.backendUrl }}"
