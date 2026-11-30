@@ -190,3 +190,4 @@ Baad mein console mein EC2 Volumes, Load Balancers, NAT Gateways, CloudFormation
 6. Image scanning, centralized logging, alerts, Karpenter, automated backups
 7. App mein login nahi hai: URL jisko pata ho wo data add/delete kar sakta hai. Sensitive data mat daalo.
 # three_tier
+# three_tier
