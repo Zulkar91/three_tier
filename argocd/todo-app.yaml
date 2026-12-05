@@ -3,6 +3,8 @@ kind: Application
 metadata:
   name: todo-app
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/manifest-generate-paths: ".;/helm/todo"
 
 spec:
   project: default
