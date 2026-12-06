@@ -1,0 +1,9 @@
+name: CICD
+ on:
+  push:
+    branches:
+    - main
+ jobs:
+  my_job:
+    name: deploy to staging
+    runs-on: ubuntu-22.04
